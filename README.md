@@ -25,6 +25,8 @@ It runs on a CR2032 coin cell. I can pause a CD, turn on shuffle, and use the to
 
 I also designed a 134 × 22.5 mm board for the remote. The build guide includes the Gerbers and drill file, parts list, PCB button layout, and a rotatable model with the XIAO installed.
 
+[![Open the interactive 3D assembly](pcb/assembled-board.png)](https://thatoneguydavid.github.io/Custom-IR-Remote/)
+
 [Custom PCB build guide, fabrication files, and 3D assembly](pcb/README.md)
 
 ## Firmware

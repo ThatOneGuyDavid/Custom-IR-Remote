@@ -3,7 +3,7 @@
 
 <p><a href="assembly.pdf">Assembly drawing</a> · <a href="schematic.pdf">Schematic</a> · <a href="fabrication.pdf">Fabrication drawing</a></p>
 
-<p><img src="assembled-board.png" alt="Complete 3D assembly with the XIAO installed, eight switches, the coin-cell holder, and the IR LED pointing forward."></p>
+<p><a href="https://thatoneguydavid.github.io/Custom-IR-Remote/" aria-label="Open the interactive 3D assembly"><img src="assembled-board.png" alt="Complete 3D assembly with the XIAO installed, eight switches, the coin-cell holder, and the IR LED pointing forward."></a></p>
 <p><a href="ir-remote-3d.zip">Download the STEP assembly and offline 3D viewer</a>. Extract the ZIP and open <code>view.html</code> to rotate the board, or import <code>IR-remote.step</code> into CAD. The assembly uses the Gerber outline, drill locations, component footprints, and a provisional 5 mm IR LED.</p>
 
 <p><img src="component-side.png" width="420" alt="Angled CAD view of the component side showing eight switches in two columns, the coin-cell holder, and the empty XIAO footprint."></p>
