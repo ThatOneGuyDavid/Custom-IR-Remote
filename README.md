@@ -37,6 +37,12 @@ For example, if I tap Play/Pause while the remote is asleep, the switch pulls pi
 
 **The limit comes from the pins I chose for the V1 PCB.** The SAMD21 has 16 external interrupt lines plus a separate non-maskable interrupt. Of the eight pins I wired to buttons, two share an internal line. D5 (Next Disc) and D7 (One Disc / All Discs) both connect to interrupt line 9. Only one pin can use that line at a time. I chose D5, so One Disc / All Discs is the only button that needs the remote to be awake first.
 
+### Input selector update for the V1 PCB
+
+I use CD and TV most often. The V1 battery firmware (`pcb_v1_battery`) remembers the last input the remote sent. On the first Input press after standby, it selects **CD if I last selected TV**, or **TV if I last selected CD, Phono, or DVD**. That works even if I wake the remote with another button first.
+
+While the remote is awake, successive Input presses cycle through CD → TV → Phono → DVD → CD. The first Input press after a reset or battery change selects CD. I’ve checked the selection logic in software. Testing on the V1 board is still to come.
+
 ## Experimental PLA enclosure
 
 I designed a two-piece case for the custom PCB. **It’s completely experimental, and I haven’t printed it yet.** I want to see whether three layers of PLA can flex enough to press a switch and spring back when I let go. All eight buttons print as part of the lid, each with a small plunger underneath to press its switch. My PCBs are due next week, so that’s when I’ll be able to test the fit and see how the buttons feel.

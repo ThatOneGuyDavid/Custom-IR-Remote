@@ -53,3 +53,4 @@
 <li>Close the monitor and upload <code>pio run -e pcb_v1_battery -t upload</code>. Disconnect USB, install the CR2032, and test the first press after idle. This build disables USB. Remove the cell before reconnecting USB.</li>
 </ol>
 <p>After about five seconds with the buttons released, periodic scans stop. D0–D6 can each wake the remote and send their assigned command on the first press. D5 (Next disc) and D7 (One disc / All discs) share an interrupt line, so D7 works during the active window. To bench-test wake, let the remote sit idle before testing each button individually.</p>
+<p>The V1 battery firmware remembers the last receiver input it sent. After standby, the first Input press selects CD if the last selection was TV. After CD, Phono, or DVD, it selects TV. This also works when another button wakes the remote first. Further Input presses while awake follow CD → TV → Phono → DVD → CD. After a battery change or reset, the first Input press selects CD.</p>

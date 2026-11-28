@@ -40,10 +40,23 @@ constexpr Command commands[] = {
 };
 #endif
 
+#if defined(CUSTOM_PCB) && defined(BATTERY_REMOTE)
+static bool firstInputAfterStandby;
+#endif
+
 void transmit(int pin) {
   const Command *command = &commands[pin];
   if (command->code == inputCycle) {
     static size_t nextInput = 0;
+#if defined(CUSTOM_PCB) && defined(BATTERY_REMOTE)
+    constexpr size_t cd = 0, tv = 1;
+    static size_t nextAfterStandby = cd;
+    if (firstInputAfterStandby) {
+      nextInput = nextAfterStandby;
+      firstInputAfterStandby = false;
+    }
+    nextAfterStandby = nextInput == tv ? cd : tv;
+#endif
     command = &receiverInputs[nextInput];
     IrSender.sendJVC(uint8_t{163}, static_cast<uint8_t>(command->code), int_fast8_t{1});
     nextInput = (nextInput + 1) % (sizeof(receiverInputs) / sizeof(receiverInputs[0]));
@@ -100,6 +113,7 @@ void loop() {
   constexpr uint32_t idleTicks = 5 * 64;
   if (buttonTicks - lastActivity >= idleTicks) {
     uint8_t wakePresses = waitForButton();
+    firstInputAfterStandby = true;
     lastActivity = buttonTicks;
     for (int pin = 0; pin < 8; ++pin) {
       if (wakePresses & (1u << pin)) {
