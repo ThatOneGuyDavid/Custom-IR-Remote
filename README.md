@@ -29,6 +29,18 @@ I also designed a 134 × 22.5 mm board for the remote. The build guide includes 
 
 [Custom PCB build guide, fabrication files, and 3D assembly](pcb/README.md)
 
+## Experimental PLA enclosure
+
+I designed a two-piece case for the custom PCB. **It’s completely experimental, and I haven’t printed it yet.** I want to see whether three layers of PLA can flex enough to press a switch and spring back when I let go. All eight buttons print as part of the lid, each with a small plunger underneath to press its switch. My PCBs are due next week, so that’s when I’ll be able to test the fit and see how the buttons feel.
+
+I plan to print both halves face down at a 0.2 mm layer height. On the lid, the first two layers outline each button and the third bridges the opening. That leaves a 0.4 mm recess on the outside. I’d like to squeegee a thin rubber coating into those recesses, flush with the surrounding plastic. Each button has a short flat along the side of the case, a detail I ended up liking.
+
+[![CAD preview of the experimental lid showing eight recessed buttons with clipped outer edges](enclosure/experimental-lid.png)](https://thatoneguydavid.github.io/Custom-IR-Remote/enclosure/)
+
+Click the preview and select **Button cross-section** to see how the flexible face, plunger, and PCB switch line up.
+
+Print files: [Experimental lid STL](enclosure/experimental-lid.stl) · [Matching base STL](enclosure/base.stl)
+
 ## Firmware
 
 I used three PlatformIO builds as I put the remote together. Both USB builds use a serial monitor at 115200 baud.
