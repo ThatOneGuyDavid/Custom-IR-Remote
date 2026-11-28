@@ -21,6 +21,12 @@ It runs on a CR2032 coin cell. I can pause a CD, turn on shuffle, and use the to
 | Previous disc | Next disc |
 | One disc / All discs | Shuffle |
 
+## Custom PCB
+
+I also designed a 134 × 22.5 mm board for the remote. The build guide includes the Gerbers and drill file, parts list, PCB button layout, and a rotatable model with the XIAO installed.
+
+[Custom PCB build guide, fabrication files, and 3D assembly](pcb/README.md)
+
 ## Firmware
 
 I used three PlatformIO builds as I put the remote together. Both USB builds use a serial monitor at 115200 baud.
