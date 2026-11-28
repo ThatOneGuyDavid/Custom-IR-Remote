@@ -34,20 +34,22 @@
 </ol>
 
 <h2>Button check</h2>
-<p>The two columns below follow the physical PCB from the emitter toward the battery holder. Each entry shows the switch reference, XIAO pin, and command assigned by the published firmware.</p>
+<p>The two columns below follow the physical PCB from the emitter toward the battery holder. Each entry shows the switch reference, XIAO pin, and function in the custom PCB firmware.</p>
 <table>
 <thead><tr><th>Left button</th><th>Right button</th></tr></thead>
 <tbody>
-<tr><td>SW1 · D2 · Next track</td><td>SW5 · D3 · Receiver input</td></tr>
-<tr><td>SW2 · D1 · Next disc</td><td>SW6 · D4 · Play / Pause</td></tr>
-<tr><td>SW3 · D0 · Shuffle</td><td>SW7 · D5 · Previous track</td></tr>
-<tr><td>SW4 · D7 · One disc / All discs</td><td>SW8 · D6 · Previous disc</td></tr>
+<tr><td>SW1 · D2 · Play / Pause</td><td>SW5 · D3 · Receiver input</td></tr>
+<tr><td>SW2 · D1 · Previous track</td><td>SW6 · D4 · Next track</td></tr>
+<tr><td>SW3 · D0 · Previous disc</td><td>SW7 · D5 · Next disc</td></tr>
+<tr><td>SW4 · D7 · One disc / All discs</td><td>SW8 · D6 · Shuffle</td></tr>
 </tbody></table>
 
 <h2>First power-up and firmware</h2>
+<p>The custom PCB builds use the pin assignments above. Hardware testing is pending board delivery. The <code>remote</code> and <code>battery</code> builds are for the perfboard prototype.</p>
 <ol>
 <li>Leave the CR2032 out for USB programming and wired testing. The schematic connects the holder directly to the XIAO’s 5V pin.</li>
 <li>From the repository’s <code>firmware</code> directory, run <code>pio run -e xiao -t upload</code>, then <code>pio device monitor -b 115200</code>. Press each switch once and match its press and release reports to the pins above.</li>
-<li>Close the monitor and upload the wired debug build with <code>pio run -e remote -t upload</code>. Reopen the monitor. Aim the emitter at the equipment and press the buttons. Sending a digit from 0 through 7 tests the IR command for the corresponding pin independently of its switch.</li>
-<li>Close the monitor and upload <code>pio run -e battery -t upload</code>. Disconnect USB, install the CR2032, and test the first press after idle. This build disables USB and sleeps between button scans. Remove the cell before reconnecting USB.</li>
+<li>Close the monitor and upload the wired debug build with <code>pio run -e pcb_v1_debug -t upload</code>. Reopen the monitor. Aim the emitter at the equipment and press the buttons. Sending a digit from 0 through 7 tests the IR command for the corresponding pin independently of its switch.</li>
+<li>Close the monitor and upload <code>pio run -e pcb_v1_battery -t upload</code>. Disconnect USB, install the CR2032, and test the first press after idle. This build disables USB. Remove the cell before reconnecting USB.</li>
 </ol>
+<p>After about five seconds with the buttons released, periodic scans stop. D0–D6 can each wake the remote and send their assigned command on the first press. D5 (Next disc) and D7 (One disc / All discs) share an interrupt line, so D7 works during the active window. To bench-test wake, let the remote sit idle before testing each button individually.</p>

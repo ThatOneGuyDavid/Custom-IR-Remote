@@ -12,7 +12,7 @@ I didn’t have the original remote for my Yamaha CDC-585 five-disc CD changer, 
 
 It runs on a CR2032 coin cell. I can pause a CD, turn on shuffle, and use the top-right button to switch inputs on my JVC receiver.
 
-**Button layout, viewed from the front**
+**Button layout on both versions, viewed from the front with the emitter at the top**
 
 | Left button | Right button |
 | --- | --- |
@@ -29,6 +29,14 @@ I also designed a 134 × 22.5 mm board for the remote. The build guide includes 
 
 [Custom PCB build guide, fabrication files, and 3D assembly](pcb/README.md)
 
+### Battery-saving plan for the V1 PCB
+
+On the perfboard prototype, the XIAO wakes about every 16 milliseconds to check the buttons, even when the remote is sitting on the shelf. To save the CR2032, I changed the V1 firmware so those checks stop about five seconds after I let go of the last button. Seven of the eight buttons can then wake the XIAO and send their usual command in one press.
+
+For example, if I tap Play/Pause while the remote is asleep, the switch pulls pin D2 low. That triggers an interrupt and wakes the XIAO. The interrupt handler records which pin fired, so even if I let go right away, the main loop can look up D2 and send the Play/Pause IR command once. I expect that to feel like a normal single press. I’ll check the response time and measure standby current when the boards arrive.
+
+**The limit comes from the pins I chose for the V1 PCB.** The SAMD21 has 16 external interrupt lines plus a separate non-maskable interrupt. Of the eight pins I wired to buttons, two share an internal line. D5 (Next Disc) and D7 (One Disc / All Discs) both connect to interrupt line 9. Only one pin can use that line at a time. I chose D5, so One Disc / All Discs is the only button that needs the remote to be awake first.
+
 ## Experimental PLA enclosure
 
 I designed a two-piece case for the custom PCB. **It’s completely experimental, and I haven’t printed it yet.** I want to see whether three layers of PLA can flex enough to press a switch and spring back when I let go. All eight buttons print as part of the lid, each with a small plunger underneath to press its switch. My PCBs are due next week, so that’s when I’ll be able to test the fit and see how the buttons feel.
@@ -43,7 +51,9 @@ Print files: [Experimental lid STL](enclosure/experimental-lid.stl) · [Matching
 
 ## Firmware
 
-I used three PlatformIO builds as I put the remote together. Both USB builds use a serial monitor at 115200 baud.
+For the custom PCB, use <code>pcb_v1_debug</code> for wired testing or <code>pcb_v1_battery</code> for the CR2032. Both keep the button positions shown above. See the [PCB pin map and upload instructions](pcb/README.md#button-check).
+
+I used the three builds below as I put the perfboard prototype together. Both USB builds use a serial monitor at 115200 baud.
 
 ### Button mapping
 
@@ -355,4 +365,4 @@ static void sleepBetweenScans() {
 
 </details>
 
-[Download all three builds (PlatformIO source ZIP)](ir-remote-firmware.zip)
+[Download the prototype and PCB firmware (PlatformIO source ZIP)](ir-remote-firmware.zip)

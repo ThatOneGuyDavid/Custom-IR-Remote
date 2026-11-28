@@ -1,6 +1,9 @@
 #include <Arduino.h>
 #ifdef BATTERY_REMOTE
 #include "battery.h"
+#ifdef CUSTOM_PCB
+#include "pcb_wake.h"
+#endif
 #endif
 
 #ifdef YAMAHA_REMOTE
@@ -17,11 +20,25 @@ constexpr int inputCycle = -1;
 const Command receiverInputs[] = {
   {"CD", 61}, {"TV", 16}, {"Phono", 60}, {"DVD", 67}
 };
-// Indexed by GPIO. Right column is D3..D0, left column is D4..D7.
-const Command commands[] = {
-  {"Shuffle", 0x1B}, {"Next disc", 0x4F}, {"Next track", 0x07}, {"Input", inputCycle},
-  {"Play/Pause", 0x55}, {"Previous track", 0x04}, {"Previous disc", 0x50}, {"Disk/All", 0x00}
+constexpr Command playPause{"Play/Pause", 0x55};
+constexpr Command input{"Input", inputCycle};
+constexpr Command previousTrack{"Previous track", 0x04};
+constexpr Command nextTrack{"Next track", 0x07};
+constexpr Command previousDisc{"Previous disc", 0x50};
+constexpr Command nextDisc{"Next disc", 0x4F};
+constexpr Command discMode{"Disk/All", 0x00};
+constexpr Command shuffle{"Shuffle", 0x1B};
+
+// Indexed by XIAO pin, D0 through D7.
+#ifdef CUSTOM_PCB
+constexpr Command commands[] = {
+  previousDisc, previousTrack, playPause, input, nextTrack, nextDisc, shuffle, discMode
 };
+#else
+constexpr Command commands[] = {
+  shuffle, nextDisc, nextTrack, input, playPause, previousTrack, previousDisc, discMode
+};
+#endif
 
 void transmit(int pin) {
   const Command *command = &commands[pin];
@@ -68,6 +85,9 @@ void setup() {
   }
 #ifdef BATTERY_REMOTE
   startBatteryClock();
+#ifdef CUSTOM_PCB
+  startButtonWake();
+#endif
 #else
   Serial.begin(115200);
 #endif
@@ -75,6 +95,20 @@ void setup() {
 
 void loop() {
 #ifdef BATTERY_REMOTE
+#ifdef CUSTOM_PCB
+  static uint32_t lastActivity;
+  constexpr uint32_t idleTicks = 5 * 64;
+  if (buttonTicks - lastActivity >= idleTicks) {
+    uint8_t wakePresses = waitForButton();
+    lastActivity = buttonTicks;
+    for (int pin = 0; pin < 8; ++pin) {
+      if (wakePresses & (1u << pin)) {
+        buttons[pin] = {LOW, LOW, lastActivity};
+        transmit(pin);
+      }
+    }
+  }
+#endif
   sleepBetweenScans();
   unsigned long now = buttonTicks;
   constexpr unsigned long debounce = 2; // two full RTC ticks after first observation
@@ -96,6 +130,9 @@ void loop() {
   for (int pin = 0; pin < 8; ++pin) {
     Button &button = buttons[pin];
     int level = digitalRead(pin);
+#if defined(BATTERY_REMOTE) && defined(CUSTOM_PCB)
+    if (level == LOW || button.stable == LOW) lastActivity = now;
+#endif
     if (level != button.sample) {
       button.sample = level;
       button.changed = now;
